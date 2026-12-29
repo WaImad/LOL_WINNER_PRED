@@ -53,13 +53,13 @@ Les résultats contre G2 en playoffs reposent sur 20 parties seulement : ils dé
 
 **[Voir le notebook](notebooks/02_pred_winner.ipynb)**
 
-Le modèle n'utilise que les matchs précédents : un score Elo, qui mesure le niveau de chaque équipe et de sa région, et les statistiques moyennes des 10 dernières parties. Il est testé sur les 1 907 parties les plus récentes, qu'il n'a pas vues pendant l'entraînement.
+Le modèle n'utilise que les matchs précédents : un score Elo, qui mesure le niveau de chaque équipe et de sa région, et les statistiques moyennes des 10 dernières parties. Il est testé sur les 1 907 parties les plus récentes de 2026, qu'il n'a pas vues pendant l'entraînement.
 
 | Modèle | Bonnes prédictions | Log-loss (plus bas = mieux) |
 |---|---|---|
 | Toujours le côté bleu | 53 % | 0,692 |
 | Forme récente seule | 59 % | 0,662 |
-| Elo seul | 65 % | 0,625 |
+| Elo seul | 65 % | 0,626 |
 | Elo + statistiques (LASSO) | **66 %** | **0,617** |
 
 L'Elo fait l'essentiel du travail : les statistiques récentes n'apportent qu'un petit gain.
@@ -67,8 +67,16 @@ L'Elo fait l'essentiel du travail : les statistiques récentes n'apportent qu'un
 **Limites**
 
 - **En LEC, rien ne montre encore que le modèle fonctionne :** il a 55 % de bonnes prédictions, sur 67 parties de test seulement.
-- La région de chaque équipe est déterminée sur toute l'année 2026, donc en partie avec des matchs postérieurs à ceux prédits.
+- La région de chaque équipe est déterminée sur toute la saison, donc en partie avec des matchs postérieurs à ceux prédits.
 - Le modèle ne voit ni les changements de joueurs, ni la draft.
+
+### Saison 2027
+
+- **Elo :** au 1er janvier 2027, la note de chaque équipe revient de 40 % vers la moyenne et celle de chaque région de 5 %. Elle est ensuite mise à jour après chaque partie.
+- **Prédictions :** elles utilisent l'Elo seul tant que l'une des deux équipes a joué moins de 5 parties en 2027, puis le modèle complet.
+- **Apprentissage :** le modèle n'apprend que sur 2026. Les parties de 2027 servent donc de vrai test, suivi à la fin du notebook.
+
+Si une équipe change de nom, il faut l'ajouter à `RENOMMEES` au début du notebook pour qu'elle garde son Elo. Le notebook affiche les nouvelles équipes à vérifier.
 
 ## Relancer l'analyse
 
@@ -84,7 +92,9 @@ Le projet a été testé avec Python 3.12.
 
 Au premier lancement, le notebook télécharge les données 2026 (environ 80 Mo) depuis le [Google Drive d'Oracle's Elixir](https://drive.google.com/drive/folders/1gLSw0RLjBbtaNy0dgnGQDAZOHIgCe-HH).
 
-Google Drive bloque parfois le téléchargement quand le fichier est trop demandé. Dans ce cas, réessayer plus tard ou le télécharger à la main et le placer dans `data/`, sans changer son nom.
+Le notebook de prédiction utilise aussi le fichier 2027, qu'il retélécharge quand la copie a plus de 24 h.
+
+Google Drive bloque parfois le téléchargement quand le fichier est trop demandé. Pour 2027, le notebook garde alors la dernière copie, ou continue avec 2026 seul. Pour 2026, réessayer plus tard ou le télécharger à la main et le placer dans `data/`, sans changer son nom.
 
 Le fichier peut être mis à jour : une version plus récente peut donner des chiffres légèrement différents.
 
